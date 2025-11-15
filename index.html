@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijital Cüzdan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{background:#000;overflow:hidden;color:#fff;}
+.bg{position:fixed;width:200%;height:200%;background:radial-gradient(circle,#1c1c1c,#000);animation:spin 25s linear infinite;z-index:-1;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.container{max-width:420px;margin:100px auto;padding:20px;}
+.card{background:rgba(255,255,255,0.06);padding:30px;border-radius:20px;text-align:center;backdrop-filter:blur(12px);animation:fade 1s ease;}
+@keyframes fade{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+h1{margin-bottom:20px;font-size:32px;}
+input{width:100%;padding:12px;margin:10px 0;border:none;border-radius:10px;outline:none;}
+button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:#ff7b00;color:#fff;font-size:17px;cursor:pointer;transition:.3s;}
+button:hover{background:#ffa54d;}
+.balance{font-size:45px;margin:20px 0;}
+.hidden{display:none;}
+p{margin-top:10px;cursor:pointer;opacity:.7;transition:.3s;}
+p:hover{opacity:1;}
+.logout{background:#c40000;}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="container">
+
+<div class="card" id="loginCard">
+<h1>Digital Cüzdan</h1>
+<input id="loginEmail" type="email" placeholder="E-posta">
+<input id="loginPassword" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş Yap</button>
+<p onclick="showRegister()">Kayıt Ol</p>
+</div>
+
+<div class="card hidden" id="registerCard">
+<h1>Kayıt Ol</h1>
+<input id="regName" type="text" placeholder="Ad Soyad">
+<input id="regEmail" type="email" placeholder="E-posta">
+<input id="regPassword" type="password" placeholder="Şifre">
+<button onclick="register()">Kayıt Ol</button>
+<p onclick="showLogin()">Giriş Yap</p>
+</div>
+
+<div class="card hidden" id="walletCard">
+<h1><span id="userName"></span></h1>
+<div class="balance" id="balance">0.00</div>
+<input id="amount" type="number" placeholder="Tutar">
+<button onclick="addMoney()">vesait Kocurt</button>
+<button onclick="spendMoney()">cixaris et</button>
+<button class="logout" onclick="logout()">Çıkış Yap</button>
+</div>
+
+</div>
+
+<script>
+function showRegister(){loginCard.classList.add("hidden");registerCard.classList.remove("hidden");}
+function showLogin(){registerCard.classList.add("hidden");loginCard.classList.remove("hidden");}
+
+function register(){
+    const name=regName.value,email=regEmail.value,password=regPassword.value;
+    if(!name||!email||!password)return;
+    localStorage.setItem("name",name);
+    localStorage.setItem("email",email);
+    localStorage.setItem("password",password);
+    localStorage.setItem("balance","0");
+    showLogin();
+}
+
+function login(){
+    const email=loginEmail.value,password=loginPassword.value;
+    if(email===localStorage.getItem("email")&&password===localStorage.getItem("password")){
+        loadWallet();
+    }
+}
+
+function loadWallet(){
+    userName.innerText=localStorage.getItem("name");
+    balance.innerText="₺"+Number(localStorage.getItem("balance")).toFixed(2);
+    loginCard.classList.add("hidden");
+    registerCard.classList.add("hidden");
+    walletCard.classList.remove("hidden");
+}
+
+function addMoney(){
+    let amount=Number(document.getElementById("amount").value);
+    if(amount<=0)return;
+    let bal=Number(localStorage.getItem("balance"));
+    bal+=amount;
+    localStorage.setItem("balance",bal);
+    balance.innerText="₺"+bal.toFixed(2);
+}
+
+function spendMoney(){
+    let amount=Number(document.getElementById("amount").value);
+    let bal=Number(localStorage.getItem("balance"));
+    if(amount<=0||amount>bal)return;
+    bal-=amount;
+    localStorage.setItem("balance",bal);
+    balance.innerText="₺"+bal.toFixed(2);
+}
+
+function logout(){location.reload();}
+
+if(localStorage.getItem("name"))loadWallet();
+</script>
+
+</body>
+</html>
